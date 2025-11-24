@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>My Savior - Text Adventure</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #0b1120 0, #020617 55%, #000000 100%);
+      color: #f9fafb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Intro screen */
+
+    .intro-screen {
+      width: 100%;
+      max-width: 980px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-card {
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 50%),
+        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.12), transparent 55%),
+        rgba(15, 23, 42, 0.96);
+      border-radius: 1.5rem;
+      padding: 1.75rem;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .intro-card {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 1.25rem;
+      }
+    }
+
+    .intro-hero {
+      text-align: center;
+    }
+
+    .intro-hero h1 {
+      margin: 0;
+      font-size: 2.1rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .intro-hero .subtitle {
+      margin-top: 0.4rem;
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+
+    .cougar-frame {
+      margin-top: 1rem;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.7);
+      background: radial-gradient(circle at top, #1e293b 0, #020617 70%);
+    }
+
+    .cougar-frame img {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      object-fit: contain;
+      animation: eyeGlow 4s ease-in-out infinite;
+      filter: drop-shadow(0 0 4px rgba(212, 167, 60, 0.5)); /* amber glow */
+    }
+
+    @keyframes eyeGlow {
+      0%   { filter: drop-shadow(0 0 3px rgba(212, 167, 60, 0.3)); }
+      50%  { filter: drop-shadow(0 0 12px rgba(212, 167, 60, 1)); }
+      100% { filter: drop-shadow(0 0 3px rgba(212, 167, 60, 0.3)); }
+    }
+
+    .intro-tagline {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: #e5e7eb;
+      font-style: italic;
+    }
+
+    .intro-right-title {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #9ca3af;
+      margin-bottom: 0.5rem;
+    }
+
+    .intro-right {
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .intro-right ul {
+      padding-left: 1.1rem;
+      margin: 0.4rem 0 0.9rem;
+    }
+
+    .intro-right li {
+      margin-bottom: 0.3rem;
+    }
+
+    .start-button {
+      margin-top: 0.5rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: 999px;
+      border: none;
+      background: #22c55e;
+      color: #022c22;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      box-shadow: 0 10px 25px rgba(34,197,94,0.4);
+    }
+
+    .start-button:hover {
+      background: #16a34a;
+      box-shadow: 0 8px 18px rgba(22,163,74,0.5);
+    }
+
+    .start-button span.icon {
+      font-size: 1.15rem;
+    }
+
+    .intro-note {
+      margin-top: 0.3rem;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    /* Game container */
+
+    .game-shell {
+      width: 100%;
+      max-width: 980px;
+      padding: 1.5rem;
+    }
+
+    .game-card {
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 50%),
+        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.12), transparent 55%),
+        rgba(15, 23, 42, 0.96);
+      border-radius: 1.5rem;
+      padding: 1.75rem 1.75rem 1.5rem;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      margin-top: 0.2rem;
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+
+    .intro-text {
+      margin-top: 1rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.75rem;
+      background: linear-gradient(to bottom right, rgba(15,23,42,0.95), rgba(15,23,42,0.85));
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      white-space: pre-line;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .helper {
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .helper details {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 0.6rem;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.4rem 0.6rem;
+      flex: 1 1 260px;
+    }
+
+    .helper summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .helper p, .helper ul {
+      margin: 0.35rem 0 0.1rem;
+      padding-left: 1rem;
+    }
+
+    .helper ul {
+      list-style: disc;
+    }
+
+    .layout {
+      margin-top: 1.25rem;
+      display: grid;
+      grid-template-columns: minmax(0, 2.3fr) minmax(0, 1.7fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 1rem;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.9rem;
+      min-height: 140px;
+    }
+
+    .panel-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #9ca3af;
+      margin-bottom: 0.35rem;
+    }
+
+    #description {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    #location-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    #location-icon { font-size: 1.5rem; }
+
+    #location-label {
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    #game-status {
+      font-size: 0.82rem;
+      margin-top: 0.1rem;
+      color: #9ca3af;
+    }
+
+    #game-status span { font-weight: 600; }
+
+    hr {
+      border: none;
+      border-top: 1px solid rgba(55, 65, 81, 0.8);
+      margin: 0.5rem 0;
+    }
+
+    /* Map */
+
+    #mini-map {
+      margin-top: 0.4rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 0.5rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-family: Menlo, Consolas, "Courier New", monospace;
+      font-size: 0.78rem;
+      white-space: pre;
+    }
+
+    .current-loc {
+      color: #22c55e;
+      font-weight: 600;
+    }
+
+    /* Vitals & difficulty */
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .difficulty-box {
+      font-size: 0.78rem;
+      color: #e5e7eb;
+    }
+
+    #difficulty-select {
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 0.18rem 0.5rem;
+      font-size: 0.76rem;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+      color: #d1d5db;
+    }
+
+    .stat-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      overflow: hidden;
+      margin-top: 0.15rem;
+    }
+
+    .stat-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(to right, #22c55e, #4ade80, #eab308);
+      transition: width 0.25s ease-out;
+    }
+
+    .stat-fill.low {
+      background: linear-gradient(to right, #f97316, #ea580c, #ef4444);
+    }
+
+    /* Inventory */
+
+    #inventory-list {
+      list-style: none;
+      padding-left: 0;
+      margin: 0.25rem 0 0;
+      font-size: 0.9rem;
+    }
+
+    #inventory-list li {
+      padding: 0.2rem 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    #inventory-list li:last-child { border-bottom: none; }
+
+    .inv-icon { font-size: 1rem; }
+
+    .empty-inventory {
+      font-size: 0.85rem;
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    /* Options */
+
+    #options {
+      margin-top: 0.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .option-button {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e5e7eb;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease,
+                  background 0.08s ease, border 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .option-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      background: rgba(37, 99, 235, 0.9);
+      border-color: rgba(191, 219, 254, 0.95);
+    }
+
+    .option-button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .option-button.quit {
+      border-color: rgba(239, 68, 68, 0.8);
+      color: #fecaca;
+    }
+
+    .option-button.quit:hover {
+      background: rgba(127, 29, 29, 0.95);
+      border-color: rgba(248, 113, 113, 1);
+    }
+
+    #message {
+      margin-top: 0.45rem;
+      min-height: 1.5rem;
+      font-size: 0.88rem;
+      color: #e5e7eb;
+      white-space: pre-line;
+    }
+
+    #ending {
+      margin-top: 0.2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    #recap {
+      margin-top: 0.2rem;
+      font-size: 0.85rem;
+      color: #cbd5f5;
+      white-space: pre-line;
+    }
+
+    #restart-btn {
+      margin-top: 0.65rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: none;
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    #restart-btn:hover { background: #16a34a; }
+
+    #restart-btn span.icon { font-size: 1rem; }
+
+    /* Journey Log */
+
+    #log {
+      margin-top: 0.45rem;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 0.5rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .log-entry {
+      margin-bottom: 0.25rem;
+      color: #d1d5db;
+    }
+
+    .log-entry span.tag {
+      color: #60a5fa;
+      font-weight: 500;
+      margin-right: 0.25rem;
+    }
+
+    /* Quiz area */
+
+    #quiz-area {
+      display: none;
+      margin-top: 0.5rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid rgba(55,65,81,0.7);
+    }
+
+    #quiz-question {
+      font-size: 0.85rem;
+      margin-bottom: 0.25rem;
+      color: #e5e7eb;
+    }
+
+    #quiz-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .quiz-button {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .quiz-button:hover {
+      background: rgba(34, 197, 94, 0.95);
+      border-color: rgba(187, 247, 208, 1);
+      color: #022c22;
+    }
+
+    /* Phone tweaks */
+
+    @media (max-width: 600px) {
+      body {
+        align-items: flex-start;
+      }
+
+      .game-shell {
+        padding: 0.75rem;
+      }
+
+      .game-card {
+        padding: 1rem;
+        border-radius: 1rem;
+      }
+
+      .intro-card {
+        padding: 1rem;
+      }
+
+      h1 {
+        font-size: 1.4rem;
+      }
+
+      .intro-text {
+        max-height: 110px;
+        font-size: 0.85rem;
+      }
+
+      .panel {
+        padding: 0.75rem;
+      }
+
+      #description {
+        font-size: 0.9rem;
+      }
+
+      #options {
+        flex-direction: column;
+      }
+
+      .option-button,
+      .quiz-button {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        font-size: 0.9rem;
+        padding: 0.5rem 0.75rem;
+      }
+
+      #restart-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      #mini-map {
+        font-size: 0.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INTRO SCREEN -->
+  <div id="intro-screen" class="intro-screen">
+    <div class="intro-card">
+      <div class="intro-hero">
+        <h1>My Savior</h1>
+        <div class="subtitle">A wilderness rescue story by The Cougar</div>
+
+        <div class="cougar-frame">
+          <img src="cougar.png" alt="The Cougar watching over the trail">
+        </div>
+
+        <div class="intro-tagline">
+          "The forest doesn&#39;t care. Your choices do."
+        </div>
+      </div>
+
+      <div class="intro-right">
+        <div class="intro-right-title">How to Play</div>
+        <ul>
+          <li>Click an action under <strong>Available Actions</strong> to move, pick up items, or use them.</li>
+          <li>Some items ask a <strong>survival question</strong>. Answer correctly to earn the gear.</li>
+          <li>Watch your <strong>Vitals</strong>—dehydration, hypothermia, or running out of hours can kill you.</li>
+          <li>Your goal is simple but deadly serious: <strong>find help and save your girlfriend&#39;s life</strong>.</li>
+          <li>Use the <strong>Difficulty</strong> selector once in game: Easy is forgiving, Hard is ruthless.</li>
+        </ul>
+
+        <button id="start-btn" class="start-button" type="button">
+          <span class="icon">▶</span>
+          Start the Rescue
+        </button>
+
+        <div class="intro-note">
+          The Cougar is watching. Choose wisely.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-container" style="display:none;">
+    <div class="game-shell">
+      <div class="game-card">
+        <header>
+          <h1>My Savior</h1>
+          <div class="subtitle">Text adventure by The Cougar &middot; Enhanced Edition</div>
+        </header>
+
+        <section class="intro-text" id="intro"></section>
+
+        <!-- Only credits remain here to avoid repeating How to Play -->
+        <section class="helper">
+          <details open>
+            <summary>Credits</summary>
+            <p>Story &amp; design: <strong>The Cougar</strong></p>
+            <p>Browser implementation &amp; UI tweaks: ChatGPT (assistant).</p>
+          </details>
+        </section>
+
+        <section class="layout">
+          <!-- LEFT: Scene + Map -->
+          <div class="panel">
+            <div class="panel-title">Location</div>
+            <div id="location-header">
+              <div id="location-icon">🛖</div>
+              <div>
+                <div id="location-label"></div>
+                <div id="game-status"></div>
+              </div>
+            </div>
+
+            <hr>
+            <div id="description"></div>
+
+            <div class="panel-title" style="margin-top:0.75rem;">Area Map</div>
+            <pre id="mini-map"></pre>
+          </div>
+
+          <!-- RIGHT: Vitals, Difficulty, Inventory, Actions, Log -->
+          <div class="panel">
+            <div class="top-row">
+              <div class="panel-title">Vitals</div>
+              <div class="difficulty-box">
+                Difficulty:
+                <select id="difficulty-select">
+                  <option value="easy">Easy</option>
+                  <option value="normal" selected>Normal</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="stat-row">
+              <span>Hydration</span>
+              <span id="hydration-value">80%</span>
+            </div>
+            <div class="stat-bar"><div id="hydration-bar" class="stat-fill"></div></div>
+
+            <div class="stat-row">
+              <span>Body Temp</span>
+              <span id="temperature-value">80%</span>
+            </div>
+            <div class="stat-bar"><div id="temperature-bar" class="stat-fill"></div></div>
+
+            <div class="stat-row">
+              <span>Hours Left</span>
+              <span id="time-value">24</span>
+            </div>
+            <div class="stat-bar"><div id="time-bar" class="stat-fill"></div></div>
+
+            <div class="panel-title" style="margin-top: 0.75rem;">Inventory</div>
+            <ul id="inventory-list"></ul>
+
+            <div class="panel-title" style="margin-top: 0.75rem;">Available Actions</div>
+            <div id="options"></div>
+
+            <div id="message"></div>
+            <div id="ending"></div>
+            <div id="recap"></div>
+
+            <!-- Quiz area -->
+            <div id="quiz-area">
+              <div class="panel-title">Item Challenge</div>
+              <div id="quiz-question"></div>
+              <div id="quiz-options"></div>
+            </div>
+
+            <button id="restart-btn" type="button">
+              <span class="icon">⟳</span>
+              Restart Game
+            </button>
+
+            <div class="panel-title" style="margin-top: 0.75rem;">Journey Log</div>
+            <div id="log"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === GAME LOGIC ===
+
+    function renderIntroduction() {
+      return (
+        "==== My Savior ====\n" +
+        "== By The Cougar ==\n\n" +
+        "You are on a hike with your girlfriend. " +
+        "Recent storms have left the trail littered with\n" +
+        "debris making it difficult to follow. " +
+        "You find yourselves hopelessly lost when all of the\n" +
+        "sudden your girlfriend falls and breaks her leg.\n" +
+        "She is unable to walk so you must leave her and get help.\n" +
+        "Luckily, there is a cave nearby where she can take shelter in."
+      );
+    }
+
+    const LOCATION_META = {
+      cave:      { icon: "🛖", name: "CAVE" },
+      trailhead: { icon: "🚶‍♂️", name: "TRAILHEAD" },
+      mountain:  { icon: "⛰️", name: "MOUNTAIN" },
+      callbox:   { icon: "📡", name: "CALL BOX" },
+      stream:    { icon: "🌊", name: "STREAM" },
+      campground:{ icon: "🏕️", name: "CAMPGROUND" },
+      overlook:  { icon: "🌄", name: "OVERLOOK" }
+    };
+
+    const INVENTORY_ICONS = {
+      "bottle of water": "💧",
+      "flare gun": "🔫",
+      "hoodie": "🧥"
+    };
+
+    let difficulty = "normal";
+
+    // Audio
+    let audioCtx = null;
+    let lowHydrationAlerted = false;
+    let lowTempAlerted = false;
+    let lowTimeAlerted = false;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+          audioCtx = null;
+        }
+      }
+    }
+
+    function playBeep(freq = 800, durationMs = 200) {
+      ensureAudioContext();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.frequency.value = freq;
+      osc.type = "sine";
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + durationMs / 1000);
+    }
+
+    function playWinSound() {
+      playBeep(900, 170);
+      setTimeout(() => playBeep(1200, 200), 200);
+    }
+
+    function playLoseSound() {
+      playBeep(400, 200);
+      setTimeout(() => playBeep(300, 260), 220);
+    }
+
+    const ITEM_QUIZZES = {
+      "bottle of water": {
+        question: "The average human can survive without water for a week. True or False?",
+        options: ["True", "False"],
+        correct: "False",
+        successText: "Correct. Dehydration kills quickly. You take the bottle of water.",
+        failureText: "Wrong. Without water, most people last only a few days."
+      },
+      "flare gun": {
+        question: "A flare gun should be kept loaded at all times. True or False?",
+        options: ["True", "False"],
+        correct: "False",
+        successText: "Correct. You keep the flare gun unloaded and safe until you need it.",
+        failureText: "Wrong. A loaded flare gun is an accident waiting to happen."
+      },
+      "hoodie": {
+        question: "Staying dry is just as important as staying warm to avoid hypothermia. True or False?",
+        options: ["True", "False"],
+        correct: "True",
+        successText: "Correct. You pull down the hoodie and pack it for later warmth.",
+        failureText: "Wrong. You underestimate the danger of being wet and cold."
+      }
+    };
+
+    let pendingQuiz = null;
+
+    function createPlayer() {
+      return {
+        location: "cave",
+        inventory: []
+      };
+    }
+
+    function createMap() {
+      return {
+        cave: {
+          neighbors: ["trailhead", "mountain", "stream", "overlook"],
+          about:
+            "There is a bottle of water left by other hikers. Make your girlfriend comfortable.\n" +
+            "From here you can go to the trailhead, the mountain, the stream, or the overlook to find help.",
+          stuff: ["bottle of water"]
+        },
+        trailhead: {
+          neighbors: ["cave"],
+          about:
+            "Finding the trailhead is difficult and you have made little progress in the last two hours.\n" +
+            "Luckily you spot a flare gun between two logs.",
+          stuff: ["flare gun"]
+        },
+        overlook: {
+          neighbors: ["cave"],
+          about:
+            "There is a stream below that could lead out of the forest; however, you can't find a safe way down.\n" +
+            "Nearby you can see a red hoodie hanging in a tree.",
+          stuff: ["hoodie"]
+        },
+        mountain: {
+          neighbors: ["cave", "callbox"],
+          about:
+            "There is little shade and you are becoming severely dehydrated.",
+          stuff: []
+        },
+        callbox: {
+          neighbors: ["mountain"],
+          about:
+            "A ruined microwave station looms over you, twisted by high winds.\n" +
+            "Your phone is dead, but the old call box might still work; you can hear faint electrical arcing inside the rubble.",
+          stuff: []
+        },
+        stream: {
+          neighbors: ["cave", "campground"],
+          about:
+            "You follow the stream downhill, hoping it leads to safety.\n" +
+            "Thick bushes line the banks, forcing you to walk in the water. You are soaked from the waist down and showing signs of hypothermia.",
+          stuff: []
+        },
+        campground: {
+          neighbors: ["stream"],
+          about:
+            "A small campground comes into view. Park rangers rush toward you as you stumble in.",
+          stuff: []
+        }
+      };
+    }
+
+    function createWorld() {
+      return {
+        map: createMap(),
+        player: createPlayer(),
+        status: "playing",
+        hoodie_used: false,
+        water_bottle_used: false,
+        hydration: 80,
+        temperature: 80,
+        hoursLeft: 24,
+        fatalMessage: "",
+        cause: "",
+        visited: { cave: true }
+      };
+    }
+
+    function hasItem(world, nameSubstring) {
+      const sub = nameSubstring.toLowerCase();
+      return world.player.inventory.some(item =>
+        item.toLowerCase().includes(sub)
+      );
+    }
+
+    function gotoLocation(world, command) {
+      if (!command.toLowerCase().startsWith("go to the")) {
+        return "Invalid command format. Please use 'Go to the <location>'.";
+      }
+
+      const targetLocation = command.slice(10).trim().toLowerCase();
+      const currentLocation = world.player.location;
+      const neighbors = world.map[currentLocation].neighbors;
+
+      const normalizedNeighbors = neighbors.map(n => n.toLowerCase());
+      if (!normalizedNeighbors.includes(targetLocation)) {
+        return `'${targetLocation}' is not a valid location from ${currentLocation}.`;
+      }
+
+      let loc = currentLocation;
+      for (const n of neighbors) {
+        if (n.toLowerCase() === targetLocation) {
+          loc = n;
+          break;
+        }
+      }
+
+      world.player.location = loc;
+      world.visited[loc] = true;
+
+      if (loc === "mountain") {
+        if (!hasItem(world, "bottle of water")) {
+          world.status = "lost";
+          world.fatalMessage = "You reached the mountain without water. Your strength fails in the heat.";
+          world.cause = "mountain_no_water";
+          return "You arrived at the mountain without the water bottle. Your strength fails in the heat. You lose.";
+        }
+      }
+
+      if (loc === "callbox") {
+        if (!hasItem(world, "flare gun")) {
+          world.status = "lost";
+          world.fatalMessage = "You grabbed for help at the ruined call box, but a violent arc of electricity stopped your heart.";
+          world.cause = "callbox_no_flare";
+          return "You arrived at the call box without a flare gun. A sudden arc of electricity ends your journey. You lose.";
+        }
+      }
+
+      if (loc === "campground") {
+        if (world.hoodie_used) {
+          world.status = "won";
+          world.fatalMessage = "";
+          world.cause = "campground_hoodie_win";
+          return "You arrive at the campground, warmed by the hoodie you used. Rangers rush to help you and your girlfriend. You win!";
+        } else {
+          world.status = "lost";
+          world.fatalMessage = "You reached safety, but hypothermia had already taken too much from you.";
+          world.cause = "campground_no_hoodie";
+          return "You reach the campground, but hypothermia has already taken hold. Help comes too late. You lose.";
+        }
+      }
+
+      return `You went to the ${loc}.`;
+    }
+
+    function renderLocation(world) {
+      const loc = world.player.location;
+      const here = world.map[loc];
+      return `You are in the ${loc} area.\n` + here.about;
+    }
+
+    function getOptions(world) {
+      const options = ["quit"];
+      const locationStr = world.player.location;
+      const here = world.map[locationStr];
+      const hoodieUsed = world.hoodie_used;
+      const waterUsed = world.water_bottle_used;
+
+      for (const loc of here.neighbors) {
+        options.push(`Go to the ${loc}`);
+      }
+
+      for (const item of here.stuff) {
+        options.push(`take ${item}`);
+      }
+
+      if (
+        locationStr === "mountain" &&
+        !waterUsed &&
+        hasItem(world, "bottle of water")
+      ) {
+        options.push("use water bottle");
+      }
+
+      if (!hoodieUsed && hasItem(world, "hoodie")) {
+        options.push("use hoodie");
+      }
+
+      if (locationStr === "callbox") {
+        options.push("use call box");
+        if (hasItem(world, "flare gun")) {
+          options.push("use flare gun");
+        }
+      }
+
+      return options;
+    }
+
+    function difficultyFactor() {
+      if (difficulty === "easy") return 0.6;
+      if (difficulty === "hard") return 1.4;
+      return 1.0;
+    }
+
+    function checkVitalDeaths(world) {
+      if (world.status !== "playing") return;
+
+      if (world.hydration <= 0) {
+        world.status = "lost";
+        world.fatalMessage = "Your body shuts down from dehydration. The Cougar whispers, \"Water first, always.\"";
+        world.cause = "lost_dehydration";
+      } else if (world.temperature <= 0) {
+        world.status = "lost";
+        world.fatalMessage = "Your core temperature drops too low. The forest grows silent as you slip away.";
+        world.cause = "lost_hypothermia";
+      } else if (world.hoursLeft <= 0) {
+        world.status = "lost";
+        world.fatalMessage = "Night falls and your girlfriend is left alone for too long. Help arrives, but not in time.";
+        world.cause = "lost_time";
+      }
+    }
+
+    function bumpVitals(world, command, opts = {}) {
+      if (world.status !== "playing") return;
+
+      const f = difficultyFactor();
+
+      const hourLoss = Math.max(1, Math.round(2 * f));
+      world.hoursLeft = Math.max(0, world.hoursLeft - hourLoss);
+
+      if (command.toLowerCase().includes("mountain")) {
+        const dh = Math.max(5, Math.round(15 * f));
+        world.hydration = Math.max(0, world.hydration - dh);
+      } else {
+        const dh = Math.max(1, Math.round(4 * f));
+        world.hydration = Math.max(0, world.hydration - dh);
+      }
+
+      if (command.toLowerCase().includes("stream")) {
+        const dt = Math.max(5, Math.round(15 * f));
+        world.temperature = Math.max(0, world.temperature - dt);
+      } else {
+        const dt = Math.max(1, Math.round(3 * f));
+        world.temperature = Math.max(0, world.temperature - dt);
+      }
+
+      if (opts.hydrate) {
+        world.hydration = Math.min(100, world.hydration + 30);
+      }
+      if (opts.warmUp) {
+        world.temperature = Math.min(100, world.temperature + 40);
+      }
+
+      if (opts.quizPenalty && difficulty === "hard") {
+        world.hydration = Math.max(0, world.hydration - 5);
+        world.temperature = Math.max(0, world.temperature - 5);
+        world.hoursLeft = Math.max(0, world.hoursLeft - 1);
+      }
+
+      checkVitalDeaths(world);
+    }
+
+    function updateWorld(world, command) {
+      const lower = command.toLowerCase();
+
+      if (lower === "quit") {
+        world.status = "quit";
+        world.fatalMessage = "";
+        world.cause = "quit";
+        return "You chose to quit. The Cougar watches silently as you abandon this attempt.";
+      }
+
+      if (lower.startsWith("go to the")) {
+        const msg = gotoLocation(world, command);
+        bumpVitals(world, command);
+        return msg;
+      }
+
+      if (lower.startsWith("take ")) {
+        const itemToTake = command.slice(5).trim().toLowerCase();
+        const locationStr = world.player.location;
+        const here = world.map[locationStr];
+
+        for (let i = 0; i < here.stuff.length; i++) {
+          const item = here.stuff[i];
+          if (item.toLowerCase() === itemToTake) {
+            const quiz = ITEM_QUIZZES[item];
+            if (quiz) {
+              pendingQuiz = { itemKey: item, location: locationStr };
+              bumpVitals(world, command);
+              return `To take the ${item}, you must answer a survival question.`;
+            } else {
+              world.player.inventory.push(item);
+              here.stuff.splice(i, 1);
+              bumpVitals(world, command);
+              return `You took the ${item}.`;
+            }
+          }
+        }
+        bumpVitals(world, command);
+        return `There is no ${itemToTake} here.`;
+      }
+
+      if (lower === "use water bottle") {
+        if (
+          world.player.location === "mountain" &&
+          hasItem(world, "bottle of water") &&
+          !world.water_bottle_used
+        ) {
+          world.water_bottle_used = true;
+          bumpVitals(world, command, { hydrate: true });
+          return "You use the water bottle and feel your strength return.";
+        } else {
+          bumpVitals(world, command);
+          return "You cannot use the water bottle here.";
+        }
+      }
+
+      if (world.player.location === "mountain" && !world.water_bottle_used) {
+        world.status = "lost";
+        world.fatalMessage = "You linger on the mountain without drinking. Your vision fades as The Cougar turns away.";
+        world.cause = "mountain_linger";
+        bumpVitals(world, command);
+        return "You linger on the mountain without drinking. Your vision fades. You lose.";
+      }
+
+      if (lower === "use hoodie") {
+        if (hasItem(world, "hoodie")) {
+          world.hoodie_used = true;
+          bumpVitals(world, command, { warmUp: true });
+          return "You pull the hoodie tight. Warmth returns to your body.";
+        }
+        bumpVitals(world, command);
+        return "You don't have a hoodie to use.";
+      }
+
+      if (lower === "use call box") {
+        if (world.player.location === "callbox") {
+          world.status = "lost";
+          world.fatalMessage = "You grab the sparking handset. A bright flash, and everything goes dark.";
+          world.cause = "callbox_use";
+          bumpVitals(world, command);
+          return "You grab the sparking handset. A bright flash, and everything goes dark. You lose.";
+        } else {
+          bumpVitals(world, command);
+          return "You are not at the call box.";
+        }
+      }
+
+      if (lower === "use flare gun") {
+        if (world.player.location === "callbox") {
+          if (hasItem(world, "flare gun")) {
+            world.status = "won";
+            world.fatalMessage = "";
+            world.cause = "flare_win";
+            bumpVitals(world, command);
+            return "You fire the flare into the darkening sky. Rescuers see the signal and move in. You win!";
+          } else {
+            bumpVitals(world, command);
+            return "You don't have a flare gun to use.";
+          }
+        } else {
+          bumpVitals(world, command);
+          return "You can't use the flare gun here.";
+        }
+      }
+
+      bumpVitals(world, command);
+      return "Invalid command.";
+    }
+
+    function renderEnding(world) {
+      if (world.status === "won") {
+        return "You survived the wilderness. The Cougar nods with approval at your instincts.";
+      }
+      if (world.status === "lost") {
+        return "The Cougar growls softly: \"Learn, adapt, and try again.\"";
+      }
+      if (world.status === "quit") {
+        return "You walked away from this attempt. The Cougar waits for your return to the trail.";
+      }
+      return "";
+    }
+
+    function renderRecap(world) {
+      if (world.status === "playing") return "";
+
+      const items = world.player.inventory.length
+        ? world.player.inventory.join(", ")
+        : "none";
+
+      const visitedNames = Object.keys(world.visited || {})
+        .map(loc => loc.charAt(0).toUpperCase() + loc.slice(1))
+        .join(", ");
+
+      let causeLine = "";
+      switch (world.cause) {
+        case "campground_hoodie_win":
+          causeLine = "You reached the campground with the hoodie and held on long enough for help.";
+          break;
+        case "flare_win":
+          causeLine = "You used the flare gun at the ruined station and signaled rescuers in time.";
+          break;
+        case "mountain_no_water":
+        case "mountain_linger":
+        case "lost_dehydration":
+          causeLine = "Dehydration was your downfall. Water should have been your highest priority.";
+          break;
+        case "lost_hypothermia":
+        case "campground_no_hoodie":
+          causeLine = "The cold beat you. Better insulation or staying out of the stream might have saved you.";
+          break;
+        case "lost_time":
+          causeLine = "You ran out of time. Every detour kept your girlfriend waiting alone in the forest.";
+          break;
+        case "callbox_no_flare":
+        case "callbox_use":
+          causeLine = "The ruined call box never truly offered safety. Technology failed where planning mattered.";
+          break;
+        case "quit":
+          causeLine = "You chose to abandon this attempt before the forest did.";
+          break;
+        default:
+          causeLine = "";
+      }
+
+      return (
+        "Recap:\n" +
+        "- Items carried: " + items + "\n" +
+        "- Locations visited: " + (visitedNames || "Cave") +
+        (causeLine ? "\n- Outcome: " + causeLine : "")
+      );
+    }
+
+    // === UI WIRING ===
+
+    let world = null;
+
+    const introEl = document.getElementById("intro");
+    const locationIconEl = document.getElementById("location-icon");
+    const locationLabelEl = document.getElementById("location-label");
+    const gameStatusEl = document.getElementById("game-status");
+    const descriptionEl = document.getElementById("description");
+    const miniMapEl = document.getElementById("mini-map");
+    const inventoryListEl = document.getElementById("inventory-list");
+    const optionsEl = document.getElementById("options");
+    const messageEl = document.getElementById("message");
+    const endingEl = document.getElementById("ending");
+    const recapEl = document.getElementById("recap");
+    const restartBtn = document.getElementById("restart-btn");
+    const logEl = document.getElementById("log");
+    const difficultySelect = document.getElementById("difficulty-select");
+
+    const hydrationBarEl = document.getElementById("hydration-bar");
+    const temperatureBarEl = document.getElementById("temperature-bar");
+    const timeBarEl = document.getElementById("time-bar");
+    const hydrationValueEl = document.getElementById("hydration-value");
+    const temperatureValueEl = document.getElementById("temperature-value");
+    const timeValueEl = document.getElementById("time-value");
+
+    const quizAreaEl = document.getElementById("quiz-area");
+    const quizQuestionEl = document.getElementById("quiz-question");
+    const quizOptionsEl = document.getElementById("quiz-options");
+
+    const introScreenEl = document.getElementById("intro-screen");
+    const gameContainerEl = document.getElementById("game-container");
+    const startBtn = document.getElementById("start-btn");
+
+    difficultySelect.addEventListener("change", () => {
+      difficulty = difficultySelect.value;
+    });
+
+    function addToLog(command, result) {
+      if (!command) return;
+      const entry = document.createElement("div");
+      entry.className = "log-entry";
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "▶ " + command;
+      const text = document.createElement("span");
+      text.textContent = " " + result;
+      entry.appendChild(tag);
+      entry.appendChild(text);
+      logEl.appendChild(entry);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function updateVitalsUI() {
+      hydrationValueEl.textContent = world.hydration + "%";
+      hydrationBarEl.style.width = world.hydration + "%";
+      hydrationBarEl.classList.toggle("low", world.hydration <= 30);
+
+      temperatureValueEl.textContent = world.temperature + "%";
+      temperatureBarEl.style.width = world.temperature + "%";
+      temperatureBarEl.classList.toggle("low", world.temperature <= 35);
+
+      const timePercent = (world.hoursLeft / 24) * 100;
+      timeValueEl.textContent = world.hoursLeft;
+      timeBarEl.style.width = timePercent + "%";
+      timeBarEl.classList.toggle("low", world.hoursLeft <= 6);
+
+      if (world.hydration <= 30 && !lowHydrationAlerted) {
+        playBeep(800, 200);
+        lowHydrationAlerted = true;
+      } else if (world.hydration > 35) {
+        lowHydrationAlerted = false;
+      }
+
+      if (world.temperature <= 35 && !lowTempAlerted) {
+        playBeep(600, 220);
+        lowTempAlerted = true;
+      } else if (world.temperature > 40) {
+        lowTempAlerted = false;
+      }
+
+      if (world.hoursLeft <= 6 && !lowTimeAlerted) {
+        playBeep(500, 200);
+        lowTimeAlerted = true;
+      } else if (world.hoursLeft > 8) {
+        lowTimeAlerted = false;
+      }
+    }
+
+    function mapLabel(current, loc, text) {
+      if (current === loc) {
+        return "[<span class=\"current-loc\">" + text + "</span>]";
+      }
+      return " " + text + " ";
+    }
+
+    function renderMiniMap(currentLoc) {
+      const trailhead  = mapLabel(currentLoc, "trailhead",  "Trailhead");
+      const cave       = mapLabel(currentLoc, "cave",       "Cave");
+      const mountain   = mapLabel(currentLoc, "mountain",   "Mountain");
+      const callbox    = mapLabel(currentLoc, "callbox",    "Callbox");
+      const overlook   = mapLabel(currentLoc, "overlook",   "Overlook");
+      const stream     = mapLabel(currentLoc, "stream",     "Stream");
+      const campground = mapLabel(currentLoc, "campground", "Campground");
+
+      return (
+        "           " + trailhead + "\n" +
+        "              |\n" +
+        overlook + "---" + cave + "---" + mountain + "---" + callbox + "\n" +
+        "              |\n" +
+        "            " + stream + "\n" +
+        "              |\n" +
+        "         " + campground
+      );
+    }
+
+    function renderQuizUI() {
+      if (!pendingQuiz || world.status !== "playing") {
+        quizAreaEl.style.display = "none";
+        quizQuestionEl.textContent = "";
+        quizOptionsEl.innerHTML = "";
+        return;
+      }
+
+      const quiz = ITEM_QUIZZES[pendingQuiz.itemKey];
+      if (!quiz) {
+        quizAreaEl.style.display = "none";
+        return;
+      }
+
+      quizAreaEl.style.display = "block";
+      quizQuestionEl.textContent = quiz.question;
+      quizOptionsEl.innerHTML = "";
+
+      quiz.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = opt;
+        btn.className = "quiz-button";
+        btn.addEventListener("click", () => handleQuizChoice(opt));
+        quizOptionsEl.appendChild(btn);
+      });
+    }
+
+    function handleQuizChoice(choice) {
+      if (!pendingQuiz) return;
+      const { itemKey, location } = pendingQuiz;
+      const quiz = ITEM_QUIZZES[itemKey];
+      let msg;
+
+      const here = world.map[location];
+
+      if (choice === quiz.correct) {
+        const idx = here.stuff.indexOf(itemKey);
+        if (idx !== -1) here.stuff.splice(idx, 1);
+        world.player.inventory.push(itemKey);
+        msg = quiz.successText;
+      } else {
+        if (difficulty === "easy") {
+          msg = quiz.failureText + " The item remains where it is. You can try again.";
+        } else {
+          const idx = here.stuff.indexOf(itemKey);
+          if (idx !== -1) here.stuff.splice(idx, 1);
+          bumpVitals(world, "quiz wrong", { quizPenalty: true });
+          msg = quiz.failureText + " The item is lost.";
+        }
+      }
+
+      pendingQuiz = null;
+      updateUI(msg, "Quiz: " + choice);
+    }
+
+    function renderOptionsUI() {
+      optionsEl.innerHTML = "";
+
+      if (world.status !== "playing") {
+        const span = document.createElement("span");
+        span.textContent = "No actions available. Use Restart Game to try again.";
+        optionsEl.appendChild(span);
+        return;
+      }
+
+      const options = getOptions(world);
+      options.forEach(cmd => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = cmd;
+        btn.className = "option-button";
+        if (cmd === "quit") btn.classList.add("quit");
+        btn.addEventListener("click", () => handleOptionClick(cmd));
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function handleOptionClick(cmd) {
+      const result = updateWorld(world, cmd);
+      updateUI(result, cmd);
+    }
+
+    function updateUI(lastMessage = "", lastCommand = "") {
+      introEl.textContent = renderIntroduction();
+
+      const loc = world.player.location;
+      const meta = LOCATION_META[loc] || { icon: "❓", name: loc.toUpperCase() };
+      locationIconEl.textContent = meta.icon;
+      locationLabelEl.textContent = meta.name;
+
+      gameStatusEl.innerHTML =
+        'Game status: <span>' + world.status.toUpperCase() + "</span>";
+
+      descriptionEl.textContent = renderLocation(world);
+      miniMapEl.innerHTML = renderMiniMap(loc);
+
+      inventoryListEl.innerHTML = "";
+      if (!world.player.inventory.length) {
+        const li = document.createElement("li");
+        li.className = "empty-inventory";
+        li.textContent = "Your pack is empty.";
+        inventoryListEl.appendChild(li);
+      } else {
+        for (const item of world.player.inventory) {
+          const li = document.createElement("li");
+          const iconSpan = document.createElement("span");
+          iconSpan.className = "inv-icon";
+          iconSpan.textContent = INVENTORY_ICONS[item] || "🎒";
+          const txt = document.createElement("span");
+          txt.textContent = item;
+          li.appendChild(iconSpan);
+          li.appendChild(txt);
+          inventoryListEl.appendChild(li);
+        }
+      }
+
+      // Messages & summaries
+      messageEl.textContent = lastMessage || world.fatalMessage || "";
+      endingEl.textContent = renderEnding(world);
+      recapEl.textContent = renderRecap(world);
+
+      updateVitalsUI();
+      renderOptionsUI();
+      renderQuizUI();
+
+      if (world.status === "won" && lastCommand) {
+        playWinSound();
+      } else if (world.status === "lost" && lastCommand) {
+        playLoseSound();
+      }
+
+      addToLog(lastCommand, lastMessage);
+    }
+
+    function startNewGame() {
+      world = createWorld();
+      logEl.innerHTML = "";
+      messageEl.textContent = "";
+      endingEl.textContent = "";
+      recapEl.textContent = "";
+      pendingQuiz = null;
+      quizAreaEl.style.display = "none";
+
+      lowHydrationAlerted = false;
+      lowTempAlerted = false;
+      lowTimeAlerted = false;
+
+      updateUI(
+        "You leave your girlfriend sheltered in the cave and head out for help.",
+        "Game start"
+      );
+    }
+
+    // Intro start button
+    startBtn.addEventListener("click", () => {
+      introScreenEl.style.display = "none";
+      gameContainerEl.style.display = "block";
+      startNewGame();
+    });
+
+    // Restart button
+    restartBtn.addEventListener("click", () => {
+      startNewGame();
+    });
+  </script>
+</body>
+</html>
